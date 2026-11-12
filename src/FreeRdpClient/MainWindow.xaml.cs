@@ -51,7 +51,7 @@ public sealed partial class MainWindow : Window
 
     private IEnumerable<SessionView> Sessions =>
         Tabs.TabItems.OfType<TabViewItem>().Select(SessionOf).OfType<SessionView>()
-            .Concat(_fullScreenView != null ? [_fullScreenView] : []);
+            .Concat(_fullScreenView != null ? (SessionView[])[_fullScreenView] : []);
 
     // ------------------------------------------------------------------
     // Tabs

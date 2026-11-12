@@ -1,7 +1,7 @@
 # FreeRDP Client for Windows (.NET 10 / WinUI 3)
 
 FreeRDP 3 を RDP エンジンとして使う Windows 用リモート デスクトップ クライアントです。
-UI は WinUI 3 (Windows App SDK 1.8)、アプリ本体は C# / .NET 10 で書かれています。
+UI は WinUI 3 (Windows App SDK 2.6)、アプリ本体は C# / .NET 10 で書かれています。
 
 ## 構成
 
@@ -153,7 +153,7 @@ MSIX パッケージ化されたアプリ (Claude デスクトップなど) か�
 - WinUI の `TabView` は、選択中タブの `TabViewItem.Content` を差し替えても表示が更新されません。各タブに固定の `Border` を置き、その子要素を差し替えています。
 - `ContentControl` の既定テンプレートは `Background` を描画しません。リモート画面の下地は明示的な黒い `Grid` です。
 - リモートのカーソルは `IInputCursorStaticsInterop::CreateFromHCursor` (Windows App SDK) で `InputCursor` に変換しています。
-  **この関数は呼ぶたびに GDI オブジェクトを 2 個リークします (Windows App SDK 1.8、`Dispose` しても解放されない)。**
+  **この関数は呼ぶたびに GDI オブジェクトを 2 個リークします (Windows App SDK 1.8 と 2.6.5 で確認、`Dispose` しても解放されない)。**
   カーソルの形が変わるたびに呼ぶと、1 週間ほどでプロセスの GDI 上限 (10000) に達し、カーソルが作れなくなって表示が乱れます。
   そのため、ブリッジは同じ絵柄のカーソルを内容のハッシュで照合して同じ `HCURSOR` を使い回し (セッションごとに最大 256 種類)、
   アプリは `HCURSOR` ごとに `InputCursor` を 1 回だけ作ってキャッシュしています。
