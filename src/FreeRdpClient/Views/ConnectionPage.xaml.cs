@@ -24,7 +24,9 @@ public sealed partial class ConnectionPage : UserControl
         ("1024 × 768", "1024x768"),
     ];
 
-    private Guid _profileId = Guid.NewGuid();
+    // The profile shown in the form. Its Id is only reused while the target (host, port, user) is\r
+    // unchanged; otherwise a new connection would replace this entry in the recent list.\r
+    private ConnectionProfile? _loadedProfile;
 
     public ConnectionPage()
     {
@@ -75,7 +77,7 @@ public sealed partial class ConnectionPage : UserControl
 
     public void LoadProfile(ConnectionProfile profile)
     {
-        _profileId = profile.Id;
+        _loadedProfile = profile;
         HostBox.Text = profile.Host;
         PortBox.Value = profile.Port;
         UserBox.Text = profile.UserName ?? "";
@@ -135,12 +137,15 @@ public sealed partial class ConnectionPage : UserControl
             return null;
         }
 
+        var userName = string.IsNullOrWhiteSpace(UserBox.Text) ? null : UserBox.Text.Trim();
+        var sameTarget = _loadedProfile != null && ConnectionStore.SameTarget(_loadedProfile, host, port, userName);
+
         return new ConnectionProfile
         {
-            Id = _profileId,
+            Id = sameTarget ? _loadedProfile!.Id : Guid.NewGuid(),
             Host = host,
             Port = port,
-            UserName = string.IsNullOrWhiteSpace(UserBox.Text) ? null : UserBox.Text.Trim(),
+            UserName = userName,
             Domain = string.IsNullOrWhiteSpace(DomainBox.Text) ? null : DomainBox.Text.Trim(),
             SavePassword = SavePasswordBox.IsChecked == true,
             Resolution = (ResolutionBox.SelectedItem as ComboBoxItem)?.Tag as string ?? ConnectionProfile.DynamicResolution,

@@ -37,10 +37,13 @@ public static class ConnectionStore
         Persist(list);
     }
 
-    private static bool SameTarget(ConnectionProfile a, ConnectionProfile b) =>
-        string.Equals(a.Host, b.Host, StringComparison.OrdinalIgnoreCase) &&
-        a.Port == b.Port &&
-        string.Equals(a.UserName ?? "", b.UserName ?? "", StringComparison.OrdinalIgnoreCase);
+    private static bool SameTarget(ConnectionProfile a, ConnectionProfile b) => SameTarget(a, b.Host, b.Port, b.UserName);
+
+    /// <summary>Same host, port and user name (case insensitive).</summary>
+    public static bool SameTarget(ConnectionProfile profile, string host, int port, string? userName) =>
+        string.Equals(profile.Host, host, StringComparison.OrdinalIgnoreCase) &&
+        profile.Port == port &&
+        string.Equals(profile.UserName ?? "", userName ?? "", StringComparison.OrdinalIgnoreCase);
 
     private static List<ConnectionProfile> Load()
     {
