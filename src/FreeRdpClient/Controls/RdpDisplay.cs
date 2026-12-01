@@ -203,7 +203,12 @@ public sealed unsafe partial class RdpDisplay : ContentControl, KeyboardHook.ITa
     // ------------------------------------------------------------------
     // Rendering
 
-    private void OnFrameInvalidated() => _dispatcher.TryEnqueue(DispatcherQueuePriority.Normal, Present);
+    // Created once: a new delegate per frame would also make a new COM wrapper for it each time
+    // (WinRT marshaling), and over days the leftovers pile up in the GC heap.
+    private DispatcherQueueHandler? _presentHandler;
+
+    private void OnFrameInvalidated() =>
+        _dispatcher.TryEnqueue(DispatcherQueuePriority.Normal, _presentHandler ??= Present);
 
     private void Present()
     {
